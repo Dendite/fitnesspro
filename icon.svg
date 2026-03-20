@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f0f0f"/>
+  <!-- Dumbbell left plate -->
+  <rect x="56" y="200" width="76" height="112" rx="20" fill="#e8a838"/>
+  <!-- Dumbbell right plate -->
+  <rect x="380" y="200" width="76" height="112" rx="20" fill="#e8a838"/>
+  <!-- Dumbbell bar -->
+  <rect x="128" y="228" width="256" height="56" rx="14" fill="#e8a838"/>
+  <!-- Inner collars -->
+  <rect x="116" y="214" width="30" height="84" rx="10" fill="#c87e20"/>
+  <rect x="366" y="214" width="30" height="84" rx="10" fill="#c87e20"/>
+</svg>

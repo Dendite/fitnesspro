@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#e8a838">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitnessPro">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>FitnessPro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════════════════════ -->
+<div id="app">
+  <!-- Header -->
+  <header class="app-header">
+    <span class="app-logo">💪 FitnessPro</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="Pantalla completa"><i data-lucide="maximize-2" width="16" height="16"></i></button>
+      <button class="app-user-btn" onclick="editProfile()">
+        <div class="user-avatar" id="headerAvatar">👤</div>
+        <span id="headerName">...</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="tab-content">
+    <!-- ── RUTINA TAB ──────────────────────────────── -->
+    <div id="tab-rutina" class="tab-panel active">
+      <div id="heroSummary"></div>
+      <div class="tabs-wrap">
+        <div class="tabs" id="dayTabs"></div>
+      </div>
+      <div class="content" id="dayContent"></div>
+    </div>
+
+    <!-- ── PERFIL TAB ──────────────────────────────── -->
+    <div id="tab-perfil" class="tab-panel">
+      <div class="section-wrap">
+        <!-- Perfil card -->
+        <div class="section-card">
+          <div class="section-title">Mi perfil</div>
+          <div class="section-body">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+              <div id="profileAvatar" class="user-avatar" style="width:56px;height:56px;font-size:22px;border-radius:16px">👤</div>
+              <div id="profileName" style="font-size:20px;font-weight:800"></div>
+            </div>
+            <button onclick="editProfile()" class="btn-accent"><i data-lucide="pencil" width="14" height="14"></i> Editar nombre</button>
+          </div>
+        </div>
+
+        <!-- Peso card -->
+        <div class="section-card">
+          <div class="section-title">Historial de peso</div>
+          <div class="section-body">
+            <div class="flex gap-3 mb-5" style="flex-wrap:wrap">
+              <input id="weightInput" class="field-input" type="number" step="0.1" min="30" max="300"
+                placeholder="Ej: 75.5 kg" style="flex:1;min-width:120px">
+              <button onclick="addWeight()" class="btn-accent">+ Registrar</button>
+            </div>
+            <div id="weightList" class="weight-list mb-4"></div>
+            <div style="position:relative;height:200px;margin-top:8px">
+              <canvas id="weightChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progresión por ejercicio -->
+        <div class="section-card">
+          <div class="section-title">Progresión por ejercicio</div>
+          <div class="section-body">
+            <div class="field-row" style="margin-bottom:16px">
+              <label class="field-label">Ejercicio</label>
+              <select id="exProgressSelect" class="ex-progress-select" onchange="renderExProgressChart()">
+                <option value="">— Seleccioná un ejercicio —</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px">
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)">
+                <span style="width:10px;height:10px;border-radius:50%;background:#38a8e8;flex-shrink:0"></span> Peso (kg)
+              </span>
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)">
+                <span style="width:10px;height:10px;border-radius:50%;background:#5ce838;flex-shrink:0"></span> Duración (seg)
+              </span>
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)">
+                <span style="width:10px;height:10px;border-radius:50%;background:#e8a838;flex-shrink:0"></span> Repeticiones totales
+              </span>
+            </div>
+            <p id="exProgressEmpty" style="display:none;text-align:center;color:var(--muted);font-size:13px;padding:12px 0">
+              Sin datos registrados para este ejercicio todavía.
+            </p>
+            <div style="position:relative;height:200px">
+              <canvas id="exProgressChart" style="display:none"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial de entrenamientos -->
+        <div class="section-card">
+          <div class="section-title">Historial de entrenamientos</div>
+          <div class="section-body">
+            <div id="workoutHistoryList" class="history-list"></div>
+            <p id="workoutHistoryEmpty" class="text-sm text-center py-4" style="color:var(--muted);display:none">
+              Todavía no completaste ningún entrenamiento. ¡A entrenar!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONFIG TAB ──────────────────────────────── -->
+    <div id="tab-config" class="tab-panel">
+      <div class="section-wrap">
+        <!-- Settings -->
+        <div class="section-card">
+          <div class="section-title">Configuración general</div>
+          <div class="section-body">
+            <div class="field-row">
+              <label class="field-label">Descanso global entre series (segundos)</label>
+              <div class="flex gap-3 items-center">
+                <input id="globalRestInput" class="field-input" type="number" min="10" max="300" step="5"
+                  style="flex:1" placeholder="60">
+                <button onclick="saveGlobalRest()" class="btn-accent">Guardar</button>
+              </div>
+              <p class="text-xs mt-1" style="color:var(--muted)">Se puede sobreescribir por ejercicio en el editor de rutina.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Routine editor -->
+        <div id="routineEditorWrap"></div>
+
+        <!-- Backup / restore -->
+        <div class="section-card">
+          <div class="section-title">Backup</div>
+          <div class="section-body" style="display:flex;gap:12px;flex-wrap:wrap">
+            <button onclick="exportData()" class="btn-accent"><i data-lucide="upload" width="14" height="14"></i> Exportar datos</button>
+            <button onclick="importData()" class="btn-ghost"><i data-lucide="download" width="14" height="14"></i> Importar datos</button>
+          </div>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="section-card">
+          <div class="section-title" style="color:var(--push)">Zona peligrosa</div>
+          <div class="section-body" style="display:flex;flex-direction:column;gap:10px">
+            <button onclick="resetRoutines()" class="btn-danger"><i data-lucide="rotate-ccw" width="14" height="14"></i> Restablecer rutinas por defecto</button>
+            <button onclick="clearWorkoutHistory()" class="btn-danger"><i data-lucide="trash-2" width="14" height="14"></i> Eliminar historial de entrenamientos</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-rutina" onclick="switchMainTab('rutina')">
+      <span class="nav-icon"><i data-lucide="dumbbell" width="20" height="20" stroke-width="1.75"></i></span>Rutina
+    </button>
+    <button class="nav-btn" id="nav-perfil" onclick="switchMainTab('perfil')">
+      <span class="nav-icon"><i data-lucide="user" width="20" height="20" stroke-width="1.75"></i></span>Perfil
+    </button>
+    <button class="nav-btn" id="nav-config" onclick="switchMainTab('config')">
+      <span class="nav-icon"><i data-lucide="settings" width="20" height="20" stroke-width="1.75"></i></span>Config
+    </button>
+  </nav>
+</div>
+
+<!-- Exercise Picker Overlay -->
+<div id="pickerOverlay">
+  <div class="picker-head">
+    <span class="picker-head-title">Agregar ejercicio</span>
+    <button class="picker-head-close" onclick="closePicker()"><i data-lucide="x" width="18" height="18"></i></button>
+  </div>
+  <div class="picker-search-wrap">
+    <input id="pickerSearch" class="picker-search-input" type="text"
+      placeholder="🔍 Buscar ejercicio..." oninput="renderPickerItems()">
+  </div>
+  <div class="picker-tabs" id="pickerTabs"></div>
+  <div class="picker-list" id="pickerList"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     TIMER OVERLAY
+═══════════════════════════════════════════════════════ -->
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-topbar">
+    <div class="timer-day-name" id="timerDayName">Día 1</div>
+    <button class="timer-close" onclick="confirmCloseTimer()" title="Cerrar"><i data-lucide="x" width="18" height="18"></i></button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;padding:0 16px 8px">
+    <div class="timer-progress-wrap" style="flex:1;margin:0">
+      <div class="timer-progress-bar" id="timerProgressBar"></div>
+    </div>
+    <div id="timerProgressPct" style="font-size:12px;font-weight:800;color:var(--accent);flex-shrink:0;min-width:36px;text-align:right">0%</div>
+  </div>
+
+  <div class="timer-main" id="timerMain">
+    <div class="exercise-nav" id="exerciseNav"></div>
+    <div class="phase-badge work" id="phaseBadge">
+      <div class="phase-dot"></div>
+      <span id="phaseLabel">TRABAJANDO</span>
+    </div>
+    <div class="timer-ex-name" id="timerExName">Ejercicio</div>
+    <div class="timer-ex-muscles" id="timerExMuscles"></div>
+    <div class="timer-set-info" id="timerSetInfo"></div>
+
+    <!-- Exercise GIF -->
+    <div id="exerciseGifWrap" style="display:none;flex-direction:column;align-items:center;">
+      <img id="exerciseGifImg" src="" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'">
+    </div>
+
+    <!-- Timed exercise (countdown ring) -->
+    <div id="timedView" style="display:none;flex-direction:column;align-items:center;">
+      <div class="ring-wrap">
+        <svg class="prog-ring" width="160" height="160" viewBox="0 0 160 160">
+          <circle class="ring-bg" cx="80" cy="80" r="68"/>
+          <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="68"
+            stroke="#e8a838" stroke-dasharray="427.26" stroke-dashoffset="0"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <div class="timer-reps work-color" id="ringCount" style="font-size:48px;">30</div>
+          <div class="timer-reps-label" style="margin-bottom:0;">seg</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reps exercise (stopwatch + reps display) -->
+    <div id="repsView">
+      <div class="reps-editor">
+        <button class="reps-adj-btn" onclick="adjustRepsCounter(-1)">−</button>
+        <input type="number" inputmode="numeric" min="0" max="999"
+               class="timer-reps work-color" id="timerRepsNum" value="10">
+        <button class="reps-adj-btn" onclick="adjustRepsCounter(1)">+</button>
+      </div>
+      <div class="timer-reps-label" id="timerRepsLabel">repeticiones</div>
+      <div class="stopwatch-display" id="stopwatchDisplay">00:00</div>
+    </div>
+
+    <!-- Rest countdown -->
+    <div id="restView" style="display:none;flex-direction:column;align-items:center;width:100%">
+      <div class="ring-wrap">
+        <svg class="prog-ring" width="180" height="180" viewBox="0 0 180 180">
+          <circle class="ring-bg" cx="90" cy="90" r="78"/>
+          <circle class="ring-fill" id="restRingFill" cx="90" cy="90" r="78"
+            stroke="#38a8e8" stroke-dasharray="490.09" stroke-dashoffset="0"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <div class="timer-reps rest-color" id="restCountdown" style="font-size:56px;">60</div>
+          <div class="timer-reps-label" style="margin-bottom:0;">descanso</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;color:var(--muted);font-size:13px;" id="nextUpLabel">Siguiente: —</div>
+      <!-- Weight picker -->
+      <div class="weight-picker-section" id="weightPickerSection">
+        <div class="weight-picker-label">⚖️ ¿Cuánto peso usaste?</div>
+        <div class="weight-chips" id="weightChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done screen -->
+  <div class="done-screen" id="doneScreen">
+    <div class="done-emoji">🎉</div>
+    <div class="done-title">¡Entrenamiento completado!</div>
+    <div class="done-sub">Excelente trabajo. El músculo crece durante el descanso — come bien y duerme bien esta noche.</div>
+    <div class="done-stats">
+      <div class="done-stat"><div class="stat-num" id="doneSets">0</div><div class="stat-label">Series</div></div>
+      <div class="done-stat"><div class="stat-num" id="doneTime">0</div><div class="stat-label">Minutos</div></div>
+      <div class="done-stat" id="doneKgStat" style="display:none"><div class="stat-num" id="doneKg">0</div><div class="stat-label">Peso levantado</div></div>
+    </div>
+    <div id="doneMusclesWrap" style="display:none">
+      <div class="done-section-label">Músculos trabajados</div>
+      <div class="done-muscles" id="doneMuscles"></div>
+    </div>
+    <button class="btn-primary" style="max-width:320px;" onclick="shareWorkout()">
+      <i data-lucide="share-2" width="18" height="18"></i> Compartir entrenamiento
+    </button>
+    <button class="btn-secondary" style="max-width:320px;" onclick="closeTimer()">Cerrar</button>
+  </div>
+
+  <div class="timer-bottom" id="timerBottom">
+    <button class="btn-primary" id="mainActionBtn" onclick="mainAction()"><i data-lucide="check" width="18" height="18"></i> Serie completada</button>
+    <button class="btn-secondary" id="skipBtn" onclick="skipRest()" style="display:none">Saltar descanso <i data-lucide="chevron-right" width="16" height="16"></i></button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

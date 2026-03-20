@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"https://www.fitsw.com/exercise-list/\")",
+      "Bash(curl -sL \"https://www.fitsw.com/exercise-list/\")",
+      "Bash(curl -v \"https://www.fitsw.com/exercise-list/\")",
+      "Bash(node -e \"console.log\\(''node works''\\)\")",
+      "Bash(where node:*)",
+      "Bash(where python:*)",
+      "Bash(where python3:*)",
+      "Read(//c/Windows/System32/**)",
+      "Read(//usr/bin/**)",
+      "Read(//usr/local/bin/**)",
+      "WebFetch(domain:www.fitsw.com)",
+      "Bash(powershell -Command \"\\(Get-Content ''C:\\\\Users\\\\Consultor\\\\source\\\\repos\\\\fitnesspro\\\\rutina.html''\\).Count\")",
+      "Bash(python3 -c \":*)",
+      "Bash(node -e \"const fs=require\\(''fs''\\); const c=fs.readFileSync\\(''C:/Users/Consultor/source/repos/fitnesspro/rutina.html'',''utf8''\\); console.log\\(c.split\\(''\\\\n''\\).length\\);\")",
+      "Bash(dir C:UsersConsultorsourcereposfitnesspro)"
+    ]
+  }
+}
